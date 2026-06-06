@@ -1,0 +1,1211 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #7cd1f9;
+    width: 100vw;
+    height: 100vh;
+    padding: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    overflow: hidden;
+    user-select: none;
+}
+
+
+/* Transição para suavizar a mudança de cor do fundo */
+body {
+    transition: background 1.5s ease-in-out;
+}
+
+/* Cores de fundo para cada turno */
+body.turno-manha {
+    background: linear-gradient(to bottom, #87CEEB, #E0F6FF); /* Azul Claro céu */
+}
+
+body.turno-tarde {
+    background: linear-gradient(to bottom, #FD9443, #FFD384); /* Laranja/Pôr do sol */
+}
+
+body.turno-noite {
+    background: linear-gradient(to bottom, #0B1D3A, #203A5A); /* Azul Escuro / Noite */
+}
+/* ================= COMPONENTES DE INTERFACE COM SOMBRA ================= */
+#tela-inicial,
+#tela-proxima-fase,
+#tela-game-over {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#tela-inicial {
+    background-color: rgba(124, 209, 249, 0.95);
+}
+
+#tela-proxima-fase {
+    background-color: rgba(44, 62, 80, 0.85);
+    display: none;
+    backdrop-filter: blur(6px);
+}
+
+#tela-game-over {
+    background-color: rgba(0, 0, 0, 0.75);
+    display: none;
+    backdrop-filter: blur(5px);
+}
+
+.painel-inicio,
+.painel-fase-nova,
+.painel-fim {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    border: 5px solid #ff69b4;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    /* Sombra pesada nos painéis */
+    font-family: 'Arial', sans-serif;
+}
+
+.painel-fase-nova {
+    border: 6px dashed #ff69b4;
+    animation: popup 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.painel-fim {
+    background-color: #34495e;
+    border-color: #e74c3c;
+    color: white;
+}
+
+.btn-comecar,
+#btn-reiniciar {
+    background-color: #ffb6c1;
+    color: #fff;
+    border: 3px solid #ff69b4;
+    padding: 15px 40px;
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.1s;
+}
+
+.btn-comecar:hover {
+    transform: scale(1.05);
+    background-color: #ff69b4;
+}
+
+#btn-reiniciar {
+    background-color: #2ecc71;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 30px;
+    font-size: 18px;
+}
+
+/* ================= CENÁRIO DE FUNDO COM SOMBRAS PROJETADAS ================= */
+.cenario-vila {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.sol-feliz {
+    position: absolute;
+    top: 40px;
+    left: 80px;
+    width: 90px;
+    height: 90px;
+    background-color: #ffde17;
+    border-radius: 50%;
+    box-shadow: 0 0 25px #ffde17, 2px 4px 10px rgba(0, 0, 0, 0.15);
+    /* Brilho + Sombra do sol */
+    z-index: 1;
+}
+
+.nuvem {
+    position: absolute;
+    background-color: #ffffff;
+    height: 40px;
+    border-radius: 20px;
+    opacity: 0.75;
+    mix-blend-mode: screen;
+    z-index: 2;
+    will-change: transform;
+    filter: drop-shadow(3px 5px 4px rgba(0, 0, 0, 0.08));
+    /* Sombra suave sob as nuvens */
+}
+
+.nuvem::before,
+.nuvem::after {
+    content: '';
+    position: absolute;
+    background-color: inherit;
+    border-radius: 50%;
+}
+
+.nuvem::before {
+    width: 50px;
+    height: 50px;
+    top: -25px;
+    left: 15px;
+}
+
+.nuvem::after {
+    width: 40px;
+    height: 40px;
+    top: -20px;
+    right: 15px;
+}
+
+.nuvem-chuva {
+    background-color: #9aa7b5 !important;
+    opacity: 0.7;
+}
+
+/* Animação das Nuvens sem interrupção */
+.nuvem.n1 {
+    width: 120px;
+    top: 30px;
+    animation: percurso 32s infinite linear;
+}
+
+.nuvem.n2 {
+    width: 140px;
+    top: 110px;
+    animation: percurso 45s infinite linear;
+    animation-delay: -10s;
+}
+
+.nuvem.n3 {
+    width: 110px;
+    top: 60px;
+    animation: percurso 38s infinite linear;
+    animation-delay: -5s;
+}
+
+.nuvem.n4 {
+    width: 130px;
+    top: 150px;
+    animation: percurso 50s infinite linear;
+    animation-delay: -22s;
+}
+
+.nuvem.nc1 {
+    width: 150px;
+    top: 50px;
+    animation: percurso 42s infinite linear;
+    animation-delay: -15s;
+}
+
+.nuvem.nc2 {
+    width: 125px;
+    top: 85px;
+    animation: percurso 35s infinite linear;
+    animation-delay: -28s;
+}
+
+@keyframes percurso {
+    0% {
+        left: -200px;
+    }
+
+    100% {
+        left: 105vw;
+    }
+}
+
+/* Colinas e Estradas */
+.colina {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50% 50% 0 0;
+    background-color: #79c843;
+}
+
+.colina-fundo {
+    width: 100vw;
+    height: 48vh;
+    left: -15vw;
+    bottom: -5vh;
+    background-color: #6cb839;
+    opacity: 0.65;
+}
+
+.colina-frente {
+    width: 85vw;
+    height: 35vh;
+    right: -5vw;
+    bottom: -2vh;
+    z-index: 2;
+    box-shadow: inset 0 20px 30px rgba(0, 0, 0, 0.05);
+}
+
+
+
+.cerca-propriedade-casa {
+    position: absolute;
+    top: -15px;
+    left: 15%;
+    width: 45%;
+    height: 16px;
+    background: repeating-linear-gradient(90deg, #fff, #fff 8px, transparent 8px, transparent 24px), linear-gradient(to bottom, transparent 4px, #fff 4px, #fff 8px);
+    opacity: 0.8;
+    z-index: 2;
+}
+
+.estrada-vila {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 40px;
+    background-color: #d2dae2;
+    border-top: 4px solid #b3bec9;
+    z-index: 3;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.08);
+    /* Sombra projetada pela calçada */
+}
+
+.cerca-vila {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    width: 100vw;
+    height: 35px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    background: linear-gradient(to bottom, transparent 40%, #fff 40%, #fff 55%, transparent 55%, transparent 70%, #fff 70%, #fff 85%);
+    z-index: 5;
+    padding: 0 10px;
+    filter: drop-shadow(0px 4px 3px rgba(0, 0, 0, 0.15));
+    /* Sombra da Cerca sobre a Estrada */
+}
+
+.ripa {
+    width: 12px;
+    height: 100%;
+    background-color: #fff;
+    border: 2px solid #e1e8ed;
+    border-radius: 6px 6px 0 0;
+}
+
+/* Casa e Árvores com Sombra */
+.casa-peppa-fundo {
+    position: absolute;
+    top: -85px;
+    left: 30%;
+    width: 90px;
+    height: 90px;
+    background-color: #fff200;
+    border: 3px solid #dcd100;
+    z-index: 3;
+    box-shadow: 5px 8px 0px rgba(0, 0, 0, 0.06);
+    /* Sombra lateral da casa */
+}
+
+.telhado {
+    position: absolute;
+    top: -43px;
+    left: -8px;
+    border-left: 53px solid transparent;
+    border-right: 53px solid transparent;
+    border-bottom: 43px solid #ee4036;
+    filter: drop-shadow(2px 2px 0px rgba(0, 0, 0, 0.05));
+}
+
+.chamine {
+    position: absolute;
+    top: -30px;
+    right: 15px;
+    width: 14px;
+    height: 25px;
+    background-color: #ee4036;
+}
+
+.janela {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background-color: #b5e7a0;
+    border: 2px solid #fff;
+    box-shadow: inset 2px 2px 2px rgba(0, 0, 0, 0.1);
+}
+
+.janela.j1 {
+    top: 15px;
+    left: 12px;
+}
+
+.janela.j2 {
+    top: 15px;
+    right: 12px;
+}
+
+.porta {
+    position: absolute;
+    bottom: 0;
+    left: 33px;
+    width: 24px;
+    height: 38px;
+    background-color: #ee4036;
+    border-radius: 4px 4px 0 0;
+}
+
+.arvore-vila {
+    position: absolute;
+    z-index: 2;
+    filter: drop-shadow(4px 6px 2px rgba(0, 0, 0, 0.08));
+}
+
+.arvore-vila .copa {
+    width: 80px;
+    height: 80px;
+    background-color: #5cb85c;
+    border-radius: 50%;
+    box-shadow: inset -6px -6px 0px rgba(0, 0, 0, 0.08);
+}
+
+.arvore-vila .tronco {
+    width: 12px;
+    height: 40px;
+    background-color: #8e6129;
+    margin: -5px auto 0 auto;
+}
+
+.arvore-vila.a1 {
+    left: 8%;
+    bottom: 12vh;
+    z-index: 4;
+}
+
+.arvore-vila.a2 {
+    right: 38%;
+    bottom: 18vh;
+    z-index: 4;
+}
+
+.arvore-vila.af1 {
+    left: 25%;
+    top: 40px;
+    scale: 0.6;
+}
+
+.arvore-vila.af2 {
+    right: 20%;
+    top: 20px;
+    scale: 0.5;
+}
+
+.arbusto {
+    position: absolute;
+    background-color: #4cae4c;
+    border-radius: 50% 50% 0 0;
+    filter: drop-shadow(2px 3px 1px rgba(0, 0, 0, 0.05));
+}
+
+.arb1 {
+    width: 45px;
+    height: 30px;
+    top: -15px;
+    left: 22%;
+    z-index: 3;
+}
+
+.arb2 {
+    width: 60px;
+    height: 40px;
+    bottom: 40px;
+    right: 15%;
+    z-index: 1;
+}
+
+.arb3 {
+    width: 50px;
+    height: 35px;
+    bottom: 40px;
+    left: 32%;
+    z-index: 4;
+}
+
+/* Família Pig */
+.familia-pig-fundo {
+    position: absolute;
+    bottom: 30px;
+    left: 45%;
+    display: flex;
+    align-items: flex-end;
+    gap: 25px;
+    z-index: 4;
+    filter: drop-shadow(3px 4px 2px rgba(0, 0, 0, 0.1));
+}
+
+.membro-familia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0.95;
+}
+
+.sapatinhos-fundo {
+    display: flex;
+    gap: 4px;
+    margin-top: -2px;
+}
+
+.sapato-f {
+    width: 14px;
+    height: 6px;
+    background-color: black;
+    border-radius: 4px 4px 0 0;
+}
+
+.papai-pig .c-papai {
+    width: 55px;
+    height: 50px;
+    background: #ffb6c1;
+    border: 2px solid #ff69b4;
+    border-radius: 50%;
+    position: relative;
+}
+
+.papai-pig .oculos {
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    width: 32px;
+    height: 16px;
+    border: 2px solid #ffde17;
+    border-radius: 8px;
+}
+
+.papai-pig .v-papai {
+    width: 65px;
+    height: 70px;
+    background: #3498db;
+    border-radius: 30px 30px 0 0;
+}
+
+.mamae-pig .c-mamae {
+    width: 48px;
+    height: 44px;
+    background: #ffb6c1;
+    border: 2px solid #ff69b4;
+    border-radius: 50%;
+    position: relative;
+}
+
+.mamae-pig .cilios {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 10px;
+    height: 4px;
+    border-top: 2px solid black;
+    transform: rotate(-20deg);
+}
+
+.mamae-pig .v-mamae {
+    width: 55px;
+    height: 65px;
+    background: #f39c12;
+    border-radius: 25px 25px 0 0;
+}
+
+.george-pig .c-george {
+    width: 32px;
+    height: 30px;
+    background: #ffb6c1;
+    border: 2px solid #ff69b4;
+    border-radius: 50%;
+}
+
+.george-pig .v-george {
+    width: 36px;
+    height: 42px;
+    background: #2ecc71;
+    border-radius: 15px 15px 0 0;
+}
+
+.george-pig .dinossauro {
+    position: absolute;
+    bottom: 10px;
+    right: -18px;
+    font-size: 18px;
+    animation: balancarDino 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes balancarDino {
+    0% {
+        transform: rotate(-10deg);
+    }
+
+    100% {
+        transform: rotate(15deg);
+    }
+}
+
+/* Placar e Interface */
+#titulo-jogo {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Arial', sans-serif;
+    color: #fff;
+    font-size: 34px;
+    text-transform: uppercase;
+    display: flex;
+    z-index: 10;
+}
+
+.letra-titulo {
+    display: inline-block;
+    text-shadow: 3px 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+#container-status {
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background-color: rgba(26, 188, 156, 0.95);
+    padding: 8px 25px;
+    border-radius: 30px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    z-index: 10;
+    color: white;
+    font-family: 'Arial', sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#painel-fase {
+    background-color: #f1c40f;
+    padding: 3px 12px;
+    border-radius: 15px;
+    color: #2c3e50;
+    font-size: 16px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#vidas-painel {
+    display: flex;
+    gap: 5px;
+}
+
+.coracao {
+    font-size: 22px;
+    display: inline-block;
+    filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.coracao-quebrado {
+    transform: scale(0.6) rotate(-45deg);
+    opacity: 0.2;
+    filter: grayscale(1);
+}
+
+/* ================= DESIGN JOGÁVEL DA PEPPA PIG COM SOMBRA ================= */
+.peppa {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 160px;
+    position: relative;
+    z-index: 6;
+    transform-origin: bottom center;
+    filter: drop-shadow(4px 8px 4px rgba(0, 0, 0, 0.15));
+    /* Sombra geral corporativa da Peppa */
+}
+
+.peppa.tonto {
+    animation: cambalear 0.4s infinite alternate ease-in-out !important;
+}
+
+@keyframes cambalear {
+    0% {
+        transform: rotate(-9deg) translateX(-15px);
+    }
+
+    100% {
+        transform: rotate(9deg) translateX(15px);
+    }
+}
+
+#estrelas-tontura {
+    position: absolute;
+    top: -55px;
+    width: 130px;
+    height: 40px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+    animation: girarEstrelas 1s infinite linear;
+    transform-style: preserve-3d;
+}
+
+@keyframes girarEstrelas {
+    0% {
+        transform: rotate(0deg) scaleY(0.4);
+    }
+
+    100% {
+        transform: rotate(360deg) scaleY(0.4);
+    }
+}
+
+.estrela {
+    font-size: 24px;
+    text-shadow: 0 0 5px #f1c40f;
+}
+
+.cabeca-peppa {
+    width: 110px;
+    height: 95px;
+    background-color: #ffb6c1;
+    border: 4px solid #ff69b4;
+    border-radius: 50% 60% 50% 50%;
+    position: relative;
+    margin-bottom: -5px;
+    z-index: 3;
+    box-shadow: inset -4px -4px 0px rgba(0, 0, 0, 0.05);
+}
+
+.cabeca-peppa.cabeca-vermelha {
+    background-color: #ff4d4d !important;
+}
+
+
+.aba-bone {
+    position: absolute;
+    bottom: 0;
+    right: -25px;
+    width: 35px;
+    height: 8px;
+    background-color: #d35400;
+    border-radius: 0 10px 10px 0;
+}
+
+.orelha {
+    position: absolute;
+    top: -18px;
+    width: 16px;
+    height: 28px;
+    background-color: #ffb6c1;
+    border: 3px solid #ff69b4;
+    border-radius: 50%;
+}
+
+.orelha.esq {
+    left: 22px;
+    transform: rotate(-10deg);
+}
+
+.orelha.dir {
+    left: 42px;
+    transform: rotate(10deg);
+}
+
+.focinho {
+    width: 40px;
+    height: 35px;
+    background-color: #ffb6c1;
+    border: 4px solid #ff69b4;
+    border-radius: 40%;
+    position: absolute;
+    top: 25px;
+    right: -22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.05);
+}
+
+.narina {
+    width: 5px;
+    height: 5px;
+    background-color: #ff69b4;
+    border-radius: 50%;
+}
+
+.bochecha {
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+    width: 25px;
+    height: 25px;
+    background-color: #ff69b4;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+.olhos-peppa {
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+}
+
+.olho-p {
+    width: 18px;
+    height: 18px;
+    background: white;
+    border: 2px solid #ff69b4;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pupila {
+    width: 6px;
+    height: 6px;
+    background: black;
+    border-radius: 50%;
+}
+
+.olhos-dor-peppa {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 22px;
+    gap: 12px;
+    font-family: 'Arial', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: #c0392b;
+}
+
+.boca-peppa {
+    position: absolute;
+    bottom: 20px;
+    right: 15px;
+    width: 25px;
+    height: 12px;
+    border: 3px solid #ff69b4;
+    border-top: none;
+    border-radius: 0 0 15px 15px;
+}
+
+.boca-peppa.dor-boca {
+    border: none;
+    width: 16px;
+    height: 16px;
+    background-color: #c0392b;
+    border-radius: 50%;
+}
+
+.vestido-peppa {
+    width: 90px;
+    height: 110px;
+    background-color: #e74c3c;
+    border-radius: 40px 40px 10px 10px;
+    position: relative;
+    z-index: 2;
+    box-shadow: inset -6px 0px 0px rgba(0, 0, 0, 0.08);
+}
+
+.braco-peppa {
+    width: 10px;
+    height: 55px;
+    background-color: #ffb6c1;
+    border: 2px solid #ff69b4;
+    position: absolute;
+    top: 25px;
+    border-radius: 5px;
+    transform-origin: top center;
+}
+
+.braco-peppa.esquerdo {
+    left: -8px;
+    transform: rotate(30deg);
+}
+
+.braco-peppa.direito {
+    right: -8px;
+    transform: rotate(-30deg);
+}
+
+.braco-peppa.esquerdo.dor-braco {
+    transform: rotate(150deg) translateY(15px) !important;
+    z-index: 10;
+}
+
+.perna {
+    width: 8px;
+    height: 25px;
+    background-color: #ffb6c1;
+    position: absolute;
+    bottom: -25px;
+}
+
+.perna.esq {
+    left: 25px;
+}
+
+.perna.dir {
+    right: 25px;
+}
+
+.sapato-peppa {
+    position: absolute;
+    bottom: 0;
+    left: -4px;
+    width: 16px;
+    height: 7px;
+    background-color: #000;
+    border-radius: 50% 50% 0 0;
+}
+
+.balao-pensamento {
+    position: absolute;
+    top: -120px;
+    background: white;
+    color: #2c3e50;
+    font-family: 'Arial', sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    padding: 8px 15px;
+    border-radius: 15px;
+    box-shadow: 5px 6px 12px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    transform: scale(0.8);
+    z-index: 100;
+}
+
+.balao-pensamento.visivel {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ================= LIXEIRA / BAÚ COM SOMBRA TRIDIMENSIONAL ================= */
+.lixeira {
+    width: 120px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: absolute;
+    right: 40px;
+    bottom: 40px;
+    z-index: 6;
+    filter: drop-shadow(4px 6px 10px rgba(0, 0, 0, 0.2));
+    /* Sombra volumétrica do Cesto */
+}
+
+.tampa {
+    width: 100%;
+    height: 25px;
+    background-color: #e74c3c;
+    border-radius: 8px 8px 2px 2px;
+    transition: transform 0.2s ease;
+    transform-origin: right bottom;
+    z-index: 6;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+}
+
+.tampa.abrir-tampa {
+    transform: rotate(70deg) translateY(-10px);
+}
+
+.corpo-lixeira {
+    width: 100%;
+    height: 155px;
+    background-color: rgba(255, 255, 255, 0.4);
+    border: 3px solid rgba(255, 255, 255, 0.7);
+    border-radius: 0 0 15px 15px;
+    backdrop-filter: blur(2px);
+    position: relative;
+    overflow: hidden;
+}
+
+.corpo-lixeira.pisca-limpeza {
+    background-color: rgba(46, 204, 113, 0.8);
+}
+
+#conteudo-lixeira {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.bolinha-interna {
+    width: 18px;
+    height: 18px;
+    background-color: #ecf0f1;
+    border-radius: 50%;
+    position: absolute;
+    box-shadow: inset -3px -3px 0px rgba(0, 0, 0, 0.15), 1px 2px 2px rgba(0, 0, 0, 0.1);
+    transition: top 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.bolinha {
+    width: 20px;
+    height: 20px;
+    background-color: #ecf0f1;
+    border-radius: 50%;
+    position: absolute;
+    box-shadow: inset -3px -3px 0px rgba(0, 0, 0, 0.2), 2px 4px 6px rgba(0, 0, 0, 0.15);
+    z-index: 4;
+}
+
+#caixa-mira {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 2;
+    display: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* Animação de caminhada das pernas */
+.peppa.andando .perna.esq {
+    animation: andar-perna 0.25s infinite alternate ease-in-out;
+}
+
+.peppa.andando .perna.dir {
+    animation: andar-perna 0.25s infinite alternate-reverse ease-in-out;
+}
+
+@keyframes andar-perna {
+    0% {
+        transform: rotate(-10dddeg);
+    }
+    100% {
+        transform: rotate(80deg);
+    }
+}
+
+/* Garante que a rotação aconteça a partir do topo da perna (quadril) */
+.perna {
+    transform-origin: top center;
+    transition: transform 0.1s;
+}
+
+/* Configuração de pivô dos ombros para rotação perfeita */
+#braco-esquerdo, #braco-lancador {
+    transform-origin: top center;
+    transition: transform 0.05s linear;
+}
+
+/* Animação do Braço Esquerdo ao caminhar */
+.braco-esquerdo-andando {
+    animation: balancoEsquerdo 0.4s infinite alternate ease-in-out;
+}
+
+/* Animação do Braço Direito (Lançador) ao caminhar */
+.braco-direito-andando {
+    animation: balancoDireito 0.4s infinite alternate ease-in-out;
+}
+
+/* Sincronia de balanço oposto (quando um vai para frente, o outro vai para trás) */
+@keyframes balancoEsquerdo {
+    0% { transform: rotate(-28deg); }
+    100% { transform: rotate(22deg); }
+}
+
+@keyframes balancoDireito {
+    0% { transform: rotate(22deg); }
+    100% { transform: rotate(-28deg); }
+}
+
+/* Transições de cenário (Manhã, Tarde, Noite) */
+body {
+    transition: background 1.5s ease-in-out;
+}
+body.turno-manha {
+    background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
+}
+body.turno-tarde {
+    background: linear-gradient(to bottom, #FD9443, #FFD384);
+}
+body.turno-noite {
+    background: linear-gradient(to bottom, #0B1D3A, #203A5A);
+}
+
+/* ================= ASTRO DINÂMICO (SOL / LUA) ================= */
+#astro-cenario {
+    position: absolute;
+    top: 40px;
+    right: 60px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    transition: all 1.5s ease-in-out; /* Transição suave idêntica ao fundo */
+    z-index: 1;
+}
+
+/* Estado Sol (Padrão para Manhã e Tarde) */
+#astro-cenario.sol {
+    background-color: #FFD700;
+    box-shadow: 0 0 30px #FF8C00;
+    transform: scale(1);
+}
+
+/* Estado Lua (Ativado automaticamente à Noite) */
+#astro-cenario.lua {
+    background-color: transparent;
+    /* O efeito de sombra interna cria o desenho perfeito da curvatura da lua */
+    box-shadow: -15px 15px 0 0 #F4F6F7; 
+    transform: rotate(-20deg) scale(0.9);
+}
+
+/* ================= VISUAL DO URSINHO ROSA ================= */
+.bolinha {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background-color: #ff94b8; /* Rosa Peppa */
+    border-radius: 50%;
+    box-shadow: inset -2px -2px 0px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+    pointer-events: none;
+}
+/* Orelhas do Ursinho */
+.bolinha::before, .bolinha::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: #ff94b8;
+    border-radius: 50%;
+    top: -2px;
+}
+.bolinha::before { left: -1px; }
+.bolinha::after { right: -1px; }
+
+/* Ursinho dentro do Cesto */
+.bolinha-interna {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background-color: #ff7da4;
+    border-radius: 50%;
+    transition: top 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.bolinha-interna::before, .bolinha-interna::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background-color: #ff7da4;
+    border-radius: 50%;
+    top: -1px;
+}
+.bolinha-interna::before { left: -1px; }
+.bolinha-interna::after { right: -1px; }
+
+/* ================= CONFIGURAÇÃO DO ASTRO (SOL / LUA) ================= */
+#astro-cenario {
+    position: absolute;
+    top: 50px;
+    left: 50px; /* Movido para o lado esquerdo */
+    width: 160px; /* Aumentado (antes costuma ser ~80px) */
+    height: 160px; /* Aumentado */
+    border-radius: 50%;
+    transition: all 1.5s ease-in-out;
+    z-index: 2;
+}
+
+/* Estilo do Sol com Super Brilho */
+#astro-cenario.sol {
+    background: radial-gradient(circle, #fff 20%, #ffdf00 60%, #ffa500 100%);
+    box-shadow: 
+        0 0 40px #ffdf00, 
+        0 0 80px #ffa500, 
+        0 0 120px #ff4500;
+    animation: pulsarBrilhoSol 4s infinite alternate;
+}
+
+/* Estilo da Lua com Super Brilho */
+#astro-cenario.lua {
+    background: radial-gradient(circle, #ffffff 30%, #e0e0e0 70%, #90a4ae 100%);
+    box-shadow: 
+        0 0 30px rgba(255, 255, 255, 0.8), 
+        0 0 60px rgba(173, 216, 230, 0.6), 
+        0 0 100px rgba(255, 255, 255, 0.3);
+    animation: pulsarBrilhoLua 5s infinite alternate;
+}
+
+/* Animações para dar vida e movimento ao brilho */
+@keyframes pulsarBrilhoSol {
+    0% {
+        box-shadow: 0 0 40px #ffdf00, 0 0 80px #ffa500, 0 0 120px #ff4500;
+        transform: scale(1);
+    }
+    100% {
+        box-shadow: 0 0 60px #ffdf00, 0 0 110px #ff8c00, 0 0 160px #ff4500;
+        transform: scale(1.03); /* Leve pulsação de tamanho */
+    }
+}
+
+@keyframes pulsarBrilhoLua {
+    0% {
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.8), 0 0 60px rgba(173, 216, 230, 0.6);
+    }
+    100% {
+        box-shadow: 0 0 45px rgba(255, 255, 255, 1), 0 0 90px rgba(173, 216, 230, 0.9), 0 0 140px rgba(255, 255, 255, 0.5);
+    }
+}
+
+/* Transição suave para o fundo do cenário */
+body {
+    transition: background 1.5s ease-in-out;
+}
+
+body.turno-manha {
+    background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
+}
+
+body.turno-tarde {
+    background: linear-gradient(to bottom, #FD9443, #FFD384);
+}
+
+body.turno-noite {
+    background: linear-gradient(to bottom, #0B1D3A, #203A5A);
+}
+
+/* Garante o fechamento correto da sua tela cortada anterior */
+#tela-inicial,
+#tela-game-over {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
